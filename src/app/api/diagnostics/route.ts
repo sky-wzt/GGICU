@@ -44,7 +44,7 @@ function readAppVersion(): string {
       // ignore
     }
   }
-  return "2.15.0";
+  return "1.1.1";
 }
 
 function readRecentChangelog(limit = 10): ChangelogEntry[] {

@@ -1,6 +1,6 @@
 {
   "name": "garmin-icu-dashboard",
-  "version": "2.16.1",
+  "version": "1.1.1",
   "private": true,
   "description": "Garmin × Intervals.icu 统一训练与恢复看板",
   "author": "Garmin-ICU Dashboard",

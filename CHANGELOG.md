@@ -4,6 +4,11 @@
 
 ---
 
+## v1.1.1 — 首个正式对外发布版（V.1.1.1）（2026-12-13）
+- 将正式对外发行版本号定为 **V.1.1.1**（内置完整 Komoot 视觉体系、Satoshi 字体、Intervals.icu 双向编辑、90 天 Garmin 健康回填、三大年度城市肌理/轨迹矩阵/长图导出、设置中心更新与诊断以及 GitHub Releases 自动更新能力）。
+
+---
+
 ## v2.16.1 — 优化自动更新无发布版友好提示与自动正式发布（2026-12-13）
 - **友好处理无发布版本提示（`electron/main.cjs`、`src/app/settings/page.tsx`）**：当线上尚无已发布版本（`No published versions on GitHub` / `latest.yml` 404）时，不再显示英文红字报错，而是以绿色提示条显示「**当前已是最新版本**」。
 - **自动正式发布 Release（`package.json`）**：在 GitHub 发布配置中设置 `"releaseType": "release"`，GitHub Actions 构建完成后自动正式公开 Release，不再停留在草稿状态。
