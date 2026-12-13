@@ -4,6 +4,12 @@
 
 ---
 
+## v2.16.1 — 优化自动更新无发布版友好提示与自动正式发布（2026-12-13）
+- **友好处理无发布版本提示（`electron/main.cjs`、`src/app/settings/page.tsx`）**：当线上尚无已发布版本（`No published versions on GitHub` / `latest.yml` 404）时，不再显示英文红字报错，而是以绿色提示条显示「**当前已是最新版本**」。
+- **自动正式发布 Release（`package.json`）**：在 GitHub 发布配置中设置 `"releaseType": "release"`，GitHub Actions 构建完成后自动正式公开 Release，不再停留在草稿状态。
+
+---
+
 ## v2.16.0 — 接入 GitHub Releases（GGICU）软件内一键自动更新（2026-12-13）
 - **桌面端自动更新引擎（`electron/main.cjs`、`electron/preload.cjs`、`package.json`）**：
   - 集成 `electron-updater`，对接 GitHub Releases 仓库 `GGICU`，桌面客户端启动后自动静默检测新版本，支持在设置页手动检查、查看下载进度条与一键重启原地升级。

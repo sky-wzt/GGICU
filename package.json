@@ -1,6 +1,6 @@
 {
   "name": "garmin-icu-dashboard",
-  "version": "2.16.0",
+  "version": "2.16.1",
   "private": true,
   "description": "Garmin × Intervals.icu 统一训练与恢复看板",
   "author": "Garmin-ICU Dashboard",
@@ -63,7 +63,8 @@
       {
         "provider": "github",
         "owner": "sky-wzt",
-        "repo": "GGICU"
+        "repo": "GGICU",
+        "releaseType": "release"
       }
     ],
     "extraResources": [

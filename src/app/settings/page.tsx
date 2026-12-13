@@ -966,6 +966,14 @@ export default function SettingsPage() {
                   </div>
                 )}
 
+                {isDesktopApp && updaterState?.status === "not-available" && (
+                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-600/25 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    {updaterState.message ||
+                      `当前已是最新版本 (v${diagData?.version ?? "2.16.1"})`}
+                  </div>
+                )}
+
                 {isDesktopApp && updaterState?.status === "error" && (
                   <div className="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-600 dark:text-rose-300">
                     更新检查异常：{updaterState.message}

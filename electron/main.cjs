@@ -93,9 +93,23 @@ function setupAutoUpdater() {
   });
 
   autoUpdater.on("error", (err) => {
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const isNoRelease =
+      /No published versions on GitHub/i.test(rawMsg) ||
+      /Cannot find latest\.yml/i.test(rawMsg) ||
+      /\b404\b/.test(rawMsg);
+    if (isNoRelease) {
+      broadcastUpdaterState({
+        status: "not-available",
+        availableVersion: null,
+        progress: 0,
+        message: `当前已是最新版本 (v${app.getVersion()})`,
+      });
+      return;
+    }
     broadcastUpdaterState({
       status: "error",
-      message: err instanceof Error ? err.message : String(err),
+      message: rawMsg,
     });
   });
 }
@@ -113,10 +127,24 @@ ipcMain.handle("updater:check", async () => {
   try {
     await autoUpdater.checkForUpdates();
   } catch (err) {
-    broadcastUpdaterState({
-      status: "error",
-      message: err instanceof Error ? err.message : "检查更新失败",
-    });
+    const rawMsg = err instanceof Error ? err.message : "检查更新失败";
+    const isNoRelease =
+      /No published versions on GitHub/i.test(rawMsg) ||
+      /Cannot find latest\.yml/i.test(rawMsg) ||
+      /\b404\b/.test(rawMsg);
+    if (isNoRelease) {
+      broadcastUpdaterState({
+        status: "not-available",
+        availableVersion: null,
+        progress: 0,
+        message: `当前已是最新版本 (v${app.getVersion()})`,
+      });
+    } else {
+      broadcastUpdaterState({
+        status: "error",
+        message: rawMsg,
+      });
+    }
   }
   return updaterState;
 });
