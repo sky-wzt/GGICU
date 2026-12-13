@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Electron build & release artifacts
+release/
+build-resources/
+
+# PRIVATE USER DATA & SECRETS (NEVER COMMIT)
+data/
+*.db
+*.db-shm
+*.db-wal
+*.key
+.env
+.env.*
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,110 @@
+{
+  "name": "garmin-icu-dashboard",
+  "version": "2.16.0",
+  "private": true,
+  "description": "Garmin × Intervals.icu 统一训练与恢复看板",
+  "author": "Garmin-ICU Dashboard",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "dist:win": "npm run build && node scripts/generate-icon.cjs && node scripts/prepare-standalone.cjs && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.66.0",
+    "@types/leaflet": "^1.9.23",
+    "clsx": "^2.1.1",
+    "echarts": "^5.6.0",
+    "electron-updater": "^6.8.11",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.475.0",
+    "modern-screenshot": "^4.7.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.0.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.9",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.7.3"
+  },
+  "build": {
+    "appId": "com.garminicu.dashboard",
+    "productName": "Garmin-ICU-Dashboard",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json",
+      "node_modules/electron-updater/**/*",
+      "node_modules/builder-util-runtime/**/*",
+      "node_modules/lazy-val/**/*",
+      "node_modules/lodash.escaperegexp/**/*",
+      "node_modules/lodash.isequal/**/*",
+      "node_modules/semver/**/*",
+      "node_modules/js-yaml/**/*",
+      "node_modules/argparse/**/*",
+      "node_modules/tiny-typed-emitter/**/*",
+      "node_modules/sax/**/*"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "sky-wzt",
+        "repo": "GGICU"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "build-resources/standalone",
+        "to": "standalone",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "build-resources/standalone/node_modules",
+        "to": "standalone/node_modules",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "electron/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Garmin-ICU 统一看板",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052",
+      "artifactName": "Garmin-ICU-Dashboard-Setup-${version}.exe"
+    }
+  }
+}
