@@ -70,7 +70,7 @@ function readRecentChangelog(limit = 10): ChangelogEntry[] {
   let current: ChangelogEntry | null = null;
   for (const rawLine of content.split(/\r?\n/)) {
     const line = rawLine.trim();
-    const m = line.match(/^##\s+(v[\d.]+)\s+—\s+(.+?)(?:（(\d{4}-\d{2}-\d{2})）)?$/);
+    const m = line.match(/^##\s+([vV][\d.]+)\s+—\s+(.+?)(?:（(\d{4}-\d{2}-\d{2})）)?$/);
     if (m) {
       if (current) entries.push(current);
       if (entries.length >= limit) {
