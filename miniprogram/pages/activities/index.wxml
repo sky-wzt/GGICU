@@ -1,0 +1,93 @@
+<view class="page-wrap">
+  <!-- Search & Filters -->
+  <view class="card filter-card">
+    <input
+      class="search-input"
+      placeholder="搜索活动名称或日期 (如 2026-12)..."
+      value="{{keyword}}"
+      bindinput="onSearchInput"
+    />
+
+    <view class="filter-row">
+      <view class="segment-bar">
+        <view class="segment-item {{sport === 'All' ? 'segment-item-active' : ''}}" data-sport="All" bindtap="onSelectSport">全部</view>
+        <view class="segment-item {{sport === 'Ride' ? 'segment-item-active' : ''}}" data-sport="Ride" bindtap="onSelectSport">骑行</view>
+        <view class="segment-item {{sport === 'Run' ? 'segment-item-active' : ''}}" data-sport="Run" bindtap="onSelectSport">跑步</view>
+        <view class="segment-item {{sport === 'Strength' ? 'segment-item-active' : ''}}" data-sport="Strength" bindtap="onSelectSport">力量</view>
+      </view>
+      <text class="pill pill-violet tabular">共 {{totals.count}} 条</text>
+    </view>
+
+    <view class="range-row">
+      <view class="range-chip {{range === 'all' ? 'range-chip-active' : ''}}" data-range="all" bindtap="onSelectRange">全部时间</view>
+      <view class="range-chip {{range === '365' ? 'range-chip-active' : ''}}" data-range="365" bindtap="onSelectRange">近 1 年</view>
+      <view class="range-chip {{range === '90' ? 'range-chip-active' : ''}}" data-range="90" bindtap="onSelectRange">近 90 天</view>
+      <view class="range-chip {{range === '30' ? 'range-chip-active' : ''}}" data-range="30" bindtap="onSelectRange">近 30 天</view>
+    </view>
+  </view>
+
+  <!-- Summary 4-Grid -->
+  <view class="sum-grid">
+    <view class="card sum-tile">
+      <view class="sum-label">累计负荷</view>
+      <view class="sum-val tabular" style="color: #6d28d9;">{{totals.load}} <text class="sum-unit">TSS</text></view>
+    </view>
+    <view class="card sum-tile">
+      <view class="sum-label">累计时长</view>
+      <view class="sum-val tabular">{{totals.durationText}}</view>
+    </view>
+    <view class="card sum-tile">
+      <view class="sum-label">累计距离</view>
+      <view class="sum-val tabular" style="color: #3f6c08;">{{totals.distanceText}}</view>
+    </view>
+    <view class="card sum-tile">
+      <view class="sum-label">累计爬升</view>
+      <view class="sum-val tabular" style="color: #d97706;">{{totals.elevText}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{error}}" class="error-card">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading-box">正在加载全部活动记录...</view>
+
+  <!-- Activity Cards -->
+  <view wx:if="{{!loading && list.length === 0}}" class="card loading-box">
+    当前筛选条件下暂无活动记录
+  </view>
+
+  <view
+    wx:for="{{list}}"
+    wx:key="id"
+    class="card act-card"
+    data-id="{{item.id}}"
+    bindtap="goDetail"
+  >
+    <view class="act-head">
+      <text class="act-title">{{item.name}}</text>
+      <text class="pill {{item.sportPill}}">{{item.sportLabel}}</text>
+    </view>
+    <view class="act-sub tabular">
+      <text>{{item.date}}</text>
+      <text>· {{item.durationText}}</text>
+      <text wx:if="{{item.distanceText}}">· {{item.distanceText}}</text>
+      <text>· 爬升 {{item.elevText}}</text>
+    </view>
+    <view class="act-metrics tabular">
+      <view class="m-box">
+        <text class="m-k">Load / IF</text>
+        <text class="m-v" style="color: #6d28d9;">{{item.loadText}}{{item.ifText ? ' / ' + item.ifText : ''}}</text>
+      </view>
+      <view class="m-box">
+        <text class="m-k">NP 功率</text>
+        <text class="m-v" style="color: #0d8a72;">{{item.npText}}</text>
+      </view>
+      <view class="m-box">
+        <text class="m-k">心率</text>
+        <text class="m-v" style="color: #be123c;">{{item.hrText}}</text>
+      </view>
+      <view class="m-box">
+        <text class="m-k">均速</text>
+        <text class="m-v">{{item.speedText}}</text>
+      </view>
+    </view>
+  </view>
+</view>

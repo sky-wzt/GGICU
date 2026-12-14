@@ -1,0 +1,88 @@
+.url-input {
+  background-color: #f3f2ec;
+  border-radius: 18rpx;
+  padding: 18rpx 22rpx;
+  font-size: 26rpx;
+  color: #1c2218;
+  border: 1rpx solid rgba(28, 34, 24, 0.09);
+}
+
+.btn-row {
+  margin-top: 20rpx;
+  display: flex;
+  gap: 16rpx;
+}
+
+.test-banner {
+  margin-top: 18rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  font-size: 23rpx;
+  font-weight: 500;
+}
+
+.test-ok {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+.test-err {
+  background-color: rgba(225, 29, 72, 0.1);
+  color: #be123c;
+}
+
+.provider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid rgba(28, 34, 24, 0.08);
+}
+
+.provider-row:last-of-type {
+  border-bottom: none;
+}
+
+.p-left {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.p-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+}
+
+.dot-ok { background-color: #10b981; }
+.dot-err { background-color: #e11d48; }
+
+.p-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #1c2218;
+}
+
+.p-meta {
+  font-size: 23rpx;
+  color: #6c7566;
+}
+
+.counts-bar {
+  margin-top: 16rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 16rpx;
+  background-color: #f3f2ec;
+  font-size: 22rpx;
+  color: #434b3e;
+  display: flex;
+  gap: 10rpx;
+}
+
+.guide-item {
+  font-size: 23rpx;
+  color: #434b3e;
+  line-height: 1.65;
+  margin-bottom: 8rpx;
+}

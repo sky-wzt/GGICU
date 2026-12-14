@@ -6,6 +6,13 @@ import {
   type IcuCredentials,
 } from "@/server/integrations/icu/client";
 import { ensureInitialized } from "@/server/sync/orchestrator";
+import {
+  computeBounds,
+  convertBetweenModes,
+  detectDefaultOffsetMode,
+  rectifyPointToWgs84,
+  type GpsOffsetMode,
+} from "@/server/sync/gps-rectifier";
 
 const CURRENT_HD_VERSION = 2;
 
@@ -19,6 +26,7 @@ export interface CompositeRouteItem {
   durationSec: number;
   elevationGainM: number | null;
   loadTss: number | null;
+  offsetMode?: GpsOffsetMode;
   points: Array<[number, number]>;
 }
 
@@ -94,18 +102,21 @@ function douglasPeucker(
  */
 function simplifyLatLngsHD(
   raw: Array<[number, number] | null> | undefined,
-  maxPoints = 900
+  maxPoints = 900,
+  offsetMode: GpsOffsetMode = "none"
 ): Array<[number, number]> {
   if (!Array.isArray(raw)) return [];
-  const valid = raw.filter(
-    (p): p is [number, number] =>
-      Array.isArray(p) &&
-      typeof p[0] === "number" &&
-      typeof p[1] === "number" &&
-      Number.isFinite(p[0]) &&
-      Number.isFinite(p[1]) &&
-      (p[0] !== 0 || p[1] !== 0)
-  );
+  const valid = raw
+    .filter(
+      (p): p is [number, number] =>
+        Array.isArray(p) &&
+        typeof p[0] === "number" &&
+        typeof p[1] === "number" &&
+        Number.isFinite(p[0]) &&
+        Number.isFinite(p[1]) &&
+        (p[0] !== 0 || p[1] !== 0)
+    )
+    .map(([lat, lng]) => rectifyPointToWgs84(lat, lng, offsetMode));
   if (valid.length < 2) return [];
 
   let simplified = valid;
@@ -155,7 +166,7 @@ function queryCompositeRoutes(year: string, sport: string) {
 
   const candidates = db
     .prepare(
-      `SELECT id, icu_activity_id, date, name, sport_type, distance_m, duration_sec, elevation_gain_m, icu_load_tss
+      `SELECT id, icu_activity_id, date, name, sport_type, distance_m, duration_sec, elevation_gain_m, icu_load_tss, raw_icu_json
        FROM unified_activities
        WHERE ${conds.join(" AND ")}
        ORDER BY date DESC`
@@ -164,7 +175,7 @@ function queryCompositeRoutes(year: string, sport: string) {
 
   const cachedRows = db
     .prepare(
-      `SELECT activity_id, has_gps, points_json, hd_version FROM activity_routes`
+      `SELECT activity_id, has_gps, points_json, hd_version, offset_mode FROM activity_routes`
     )
     .all() as Array<Record<string, unknown>>;
 
@@ -173,29 +184,39 @@ function queryCompositeRoutes(year: string, sport: string) {
   );
 
   const routes: CompositeRouteItem[] = [];
-  const missingOrUpgrade: Array<{ id: string; icuId: string; date: string }> =
-    [];
+  const missingOrUpgrade: Array<{
+    id: string;
+    icuId: string;
+    date: string;
+    offsetMode: GpsOffsetMode;
+  }> = [];
   let totalDistanceM = 0;
   let totalElevationM = 0;
 
   for (const a of candidates) {
     const id = String(a.id);
     const cached = cacheMap.get(id);
+    const autoMode = detectDefaultOffsetMode(
+      (a.raw_icu_json as string | null) ?? null
+    );
     if (!cached) {
       missingOrUpgrade.push({
         id,
         icuId: String(a.icu_activity_id),
         date: String(a.date),
+        offsetMode: autoMode,
       });
       continue;
     }
 
+    const storedMode = (cached.offset_mode as GpsOffsetMode | undefined) || "none";
     const hdVer = Number(cached.hd_version ?? 1);
     if (Number(cached.has_gps) === 1 && hdVer < CURRENT_HD_VERSION) {
       missingOrUpgrade.push({
         id,
         icuId: String(a.icu_activity_id),
         date: String(a.date),
+        offsetMode: storedMode !== "none" ? storedMode : autoMode,
       });
     }
 
@@ -215,6 +236,7 @@ function queryCompositeRoutes(year: string, sport: string) {
         durationSec: Number(a.duration_sec),
         elevationGainM: elev,
         loadTss: (a.icu_load_tss as number | null) ?? null,
+        offsetMode: storedMode,
         points: JSON.parse(String(cached.points_json || "[]")),
       });
     }
@@ -294,13 +316,14 @@ export async function POST(req: NextRequest) {
   const nowIso = new Date().toISOString();
 
   const upsert = db.prepare(`
-    INSERT INTO activity_routes (activity_id, icu_activity_id, date, has_gps, bounds_json, points_json, hd_version, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO activity_routes (activity_id, icu_activity_id, date, has_gps, bounds_json, points_json, hd_version, offset_mode, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(activity_id) DO UPDATE SET
       has_gps = excluded.has_gps,
       bounds_json = excluded.bounds_json,
       points_json = excluded.points_json,
       hd_version = excluded.hd_version,
+      offset_mode = excluded.offset_mode,
       updated_at = excluded.updated_at
   `);
 
@@ -311,12 +334,14 @@ export async function POST(req: NextRequest) {
       chunk.map(async (item) => {
         try {
           const mapData = await client.fetchActivityMap(item.icuId);
-          const pts = simplifyLatLngsHD(mapData.latlngs, 900);
+          const pts = simplifyLatLngsHD(mapData.latlngs, 900, item.offsetMode);
+          const bounds =
+            pts.length >= 2 ? computeBounds(pts) : (mapData.bounds ?? null);
           return {
             item,
             failed: false,
             hasGps: pts.length >= 2 ? 1 : 0,
-            bounds: mapData.bounds ?? null,
+            bounds,
             pts,
           };
         } catch {
@@ -343,6 +368,7 @@ export async function POST(req: NextRequest) {
           r.bounds ? JSON.stringify(r.bounds) : null,
           JSON.stringify(r.pts),
           CURRENT_HD_VERSION,
+          r.item.offsetMode,
           nowIso
         );
       }
@@ -365,5 +391,61 @@ export async function POST(req: NextRequest) {
     totalElevationM: updated.totalElevationM,
     fetchedNow: toFetch.length,
     routes: updated.routes,
+  });
+}
+
+export async function PATCH(req: NextRequest) {
+  ensureInitialized();
+  const body = (await req.json().catch(() => ({}))) as {
+    activityId?: string;
+    offsetMode?: GpsOffsetMode;
+  };
+  const activityId = String(body.activityId || "").trim();
+  const nextMode = body.offsetMode;
+  const validModes: GpsOffsetMode[] = ["none", "undo_gcj2wgs", "gcj2wgs"];
+  if (!activityId || !nextMode || !validModes.includes(nextMode)) {
+    return NextResponse.json(
+      { error: "参数错误：需要合法的 activityId 与 offsetMode" },
+      { status: 400 }
+    );
+  }
+
+  const db = getDb();
+  const row = db
+    .prepare(
+      "SELECT activity_id, points_json, offset_mode FROM activity_routes WHERE activity_id = ?"
+    )
+    .get(activityId) as
+    | { activity_id: string; points_json: string; offset_mode?: string }
+    | undefined;
+
+  if (!row) {
+    return NextResponse.json({ error: "未找到该轨迹缓存" }, { status: 404 });
+  }
+
+  const prevMode = ((row.offset_mode as GpsOffsetMode | undefined) ||
+    "none") as GpsOffsetMode;
+  const oldPts = JSON.parse(row.points_json || "[]") as Array<[number, number]>;
+  const newPts = convertBetweenModes(oldPts, prevMode, nextMode);
+  const newBounds = computeBounds(newPts);
+
+  db.prepare(
+    `UPDATE activity_routes
+     SET points_json = ?, bounds_json = ?, offset_mode = ?, updated_at = ?
+     WHERE activity_id = ?`
+  ).run(
+    JSON.stringify(newPts),
+    newBounds ? JSON.stringify(newBounds) : null,
+    nextMode,
+    new Date().toISOString(),
+    activityId
+  );
+
+  return NextResponse.json({
+    ok: true,
+    activityId,
+    prevMode,
+    offsetMode: nextMode,
+    pointsCount: newPts.length,
   });
 }

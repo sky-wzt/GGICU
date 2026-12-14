@@ -1,0 +1,76 @@
+<view class="page-wrap">
+  <view class="top-row">
+    <view class="segment-bar">
+      <view
+        class="segment-item {{days === 7 ? 'segment-item-active' : ''}}"
+        data-days="7"
+        bindtap="onSelectDays"
+      >7D</view>
+      <view
+        class="segment-item {{days === 30 ? 'segment-item-active' : ''}}"
+        data-days="30"
+        bindtap="onSelectDays"
+      >30D</view>
+      <view
+        class="segment-item {{days === 90 ? 'segment-item-active' : ''}}"
+        data-days="90"
+        bindtap="onSelectDays"
+      >90D</view>
+    </view>
+    <text class="date-tag tabular" wx:if="{{latest}}">最新 {{latest.date}}</text>
+  </view>
+
+  <view wx:if="{{error}}" class="error-card">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading-box">正在加载生理恢复曲线...</view>
+
+  <block wx:if="{{!loading && latest}}">
+    <!-- Summary Strip -->
+    <view class="summary-grid">
+      <view class="card sum-card">
+        <view class="sum-label">夜间 HRV</view>
+        <view class="sum-val tabular" style="color: #0284c7;">{{latest.hrvMs || '--'}} <text class="sum-unit">ms</text></view>
+        <view class="sum-sub">{{hrvStatusLabel}} · 基线 {{latest.hrvBaselineLow || '--'}}-{{latest.hrvBaselineHigh || '--'}}</view>
+      </view>
+      <view class="card sum-card">
+        <view class="sum-label">Body Battery</view>
+        <view class="sum-val tabular" style="color: #0369a1;">{{latest.bodyBatteryHigh !== null ? latest.bodyBatteryHigh : '--'}} / {{latest.bodyBatteryLow !== null ? latest.bodyBatteryLow : '--'}}</view>
+        <view class="sum-sub">日均压力 {{latest.stressAvg !== null ? latest.stressAvg : '--'}}</view>
+      </view>
+    </view>
+
+    <!-- HRV Chart -->
+    <view class="card">
+      <view class="card-header">
+        <view>
+          <view class="card-title">HRV</view>
+          <view class="card-sub">绿带基线区间 · 绿线 7日均值 · 蓝线夜间 HRV（偏低标橙）</view>
+        </view>
+      </view>
+      <canvas id="hrvCanvas" type="2d" class="chart-canvas" style="height: 360rpx;"></canvas>
+    </view>
+
+    <!-- Body Battery Chart -->
+    <view class="card">
+      <view class="card-header">
+        <view>
+          <view class="card-title">Body Battery</view>
+          <view class="card-sub">蓝柱充放电峰谷区间 · 橙虚线日均压力</view>
+        </view>
+      </view>
+      <canvas id="bbCanvas" type="2d" class="chart-canvas" style="height: 340rpx;"></canvas>
+    </view>
+
+    <!-- Sleep Chart -->
+    <view class="card">
+      <view class="card-header">
+        <view>
+          <view class="card-title">睡眠时长与结构</view>
+          <view class="card-sub tabular">
+            昨夜 {{sleepDurationText}} · 深睡 {{sleepDeepText}} · REM {{sleepRemText}}
+          </view>
+        </view>
+      </view>
+      <canvas id="sleepCanvas" type="2d" class="chart-canvas" style="height: 300rpx;"></canvas>
+    </view>
+  </block>
+</view>

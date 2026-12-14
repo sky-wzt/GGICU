@@ -1,0 +1,50 @@
+{
+  "pages": [
+    "pages/dashboard/index",
+    "pages/wellness/index",
+    "pages/activities/index",
+    "pages/activity-detail/index",
+    "pages/settings/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#f4f3ee",
+    "navigationBarTitleText": "Garmin × ICU",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4f3ee"
+  },
+  "tabBar": {
+    "color": "#6c7566",
+    "selectedColor": "#4f850d",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/dashboard/index",
+        "text": "总览",
+        "iconPath": "assets/tab-dashboard.png",
+        "selectedIconPath": "assets/tab-dashboard-active.png"
+      },
+      {
+        "pagePath": "pages/wellness/index",
+        "text": "恢复",
+        "iconPath": "assets/tab-wellness.png",
+        "selectedIconPath": "assets/tab-wellness-active.png"
+      },
+      {
+        "pagePath": "pages/activities/index",
+        "text": "活动",
+        "iconPath": "assets/tab-activities.png",
+        "selectedIconPath": "assets/tab-activities-active.png"
+      },
+      {
+        "pagePath": "pages/settings/index",
+        "text": "设置",
+        "iconPath": "assets/tab-settings.png",
+        "selectedIconPath": "assets/tab-settings-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

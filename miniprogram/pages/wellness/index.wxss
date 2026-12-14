@@ -1,0 +1,44 @@
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.date-tag {
+  font-size: 22rpx;
+  color: #6c7566;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+}
+
+.sum-card {
+  padding: 24rpx;
+}
+
+.sum-label {
+  font-size: 22rpx;
+  color: #6c7566;
+}
+
+.sum-val {
+  margin-top: 8rpx;
+  font-size: 38rpx;
+  font-weight: 800;
+}
+
+.sum-unit {
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #6c7566;
+}
+
+.sum-sub {
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  color: #6c7566;
+}

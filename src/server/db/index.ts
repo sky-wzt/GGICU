@@ -144,19 +144,25 @@ function initSchema(db: DatabaseSync) {
       bounds_json TEXT,
       points_json TEXT NOT NULL DEFAULT '[]',
       hd_version INTEGER NOT NULL DEFAULT 1,
+      offset_mode TEXT NOT NULL DEFAULT 'none',
       updated_at TEXT NOT NULL
     );
 
     CREATE INDEX IF NOT EXISTS idx_routes_date ON activity_routes(date DESC);
   `);
 
-  // Safe migration for existing databases missing hd_version
+  // Safe migration for existing databases missing hd_version or offset_mode
   const routeCols = db
     .prepare("PRAGMA table_info(activity_routes)")
     .all() as Array<{ name: string }>;
   if (!routeCols.some((c) => c.name === "hd_version")) {
     db.exec(
       "ALTER TABLE activity_routes ADD COLUMN hd_version INTEGER NOT NULL DEFAULT 1"
+    );
+  }
+  if (!routeCols.some((c) => c.name === "offset_mode")) {
+    db.exec(
+      "ALTER TABLE activity_routes ADD COLUMN offset_mode TEXT NOT NULL DEFAULT 'none'"
     );
   }
 }

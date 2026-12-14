@@ -12,3 +12,7 @@ contextBridge.exposeInMainWorld("desktopUpdater", {
     return () => ipcRenderer.removeListener("updater:status", handler);
   },
 });
+
+contextBridge.exposeInMainWorld("desktopWindow", {
+  setTheme: (mode) => ipcRenderer.invoke("window:set-theme", mode),
+});

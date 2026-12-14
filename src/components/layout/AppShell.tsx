@@ -73,8 +73,15 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const qc = useQueryClient();
   const { days, setDays, sport, setSport } = useGlobalFilters();
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [isDesktopApp, setIsDesktopApp] = useState(false);
 
   useEffect(() => {
+    const win = window as unknown as {
+      desktopUpdater?: { isDesktop?: boolean };
+    };
+    if (win.desktopUpdater?.isDesktop) {
+      setIsDesktopApp(true);
+    }
     const prefs = loadThemePrefs();
     applyThemePrefs(prefs);
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -118,30 +125,31 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     pathname === "/fitness" ||
     pathname === "/activities" ||
     pathname === "/routes";
-  const activeNavTitle =
+  const activeNav =
     NAV_ITEMS.find(
       (item) => pathname === item.href || pathname.startsWith(item.href + "/")
-    )?.label ?? "Garmin × ICU";
+    ) ?? NAV_ITEMS[0];
+  const ActiveNavIcon = activeNav.icon;
 
   return (
     <div className="flex min-h-screen">
       {/* Komoot-Inspired Outdoor Sidebar */}
-      <aside className="theme-shell hidden w-64 shrink-0 flex-col border-r lg:flex">
-        <div className="flex h-16 items-center gap-3 px-5">
-          <div className="theme-btn-primary flex h-9 w-9 items-center justify-center rounded-xl shadow-sm">
-            <Compass className="h-5 w-5" />
+      <aside className="theme-shell hidden shrink-0 flex-col border-r lg:flex lg:w-56 xl:w-64">
+        <div className="app-drag-region flex h-14 items-center gap-3 px-4 xl:px-5">
+          <div className="theme-btn-primary app-no-drag flex h-8 w-8 shrink-0 items-center justify-center rounded-xl shadow-sm">
+            <Compass className="h-[18px] w-[18px]" />
           </div>
-          <div>
-            <div className="text-[15px] font-bold tracking-tight">
+          <div className="min-w-0">
+            <div className="truncate text-[14.5px] font-bold tracking-tight">
               Garmin × ICU
             </div>
-            <div className="text-[10px] font-medium tracking-wider text-slate-400 uppercase">
+            <div className="truncate text-[10px] font-medium tracking-wider text-slate-400 uppercase">
               Outdoor Endurance
             </div>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-3">
+        <nav className="flex-1 space-y-1 px-2.5 py-3 xl:px-3">
           {NAV_ITEMS.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(item.href + "/");
@@ -150,30 +158,30 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition-all ${
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all xl:px-3.5 ${
                   active
                     ? "theme-nav-active shadow-xs"
                     : "text-slate-400 hover:bg-black/[0.04] hover:text-slate-200 dark:hover:bg-white/[0.05]"
                 }`}
               >
                 <Icon className="h-[18px] w-[18px] shrink-0" />
-                <span>{item.label}</span>
+                <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
         {/* Bottom Outdoor Status Card */}
-        <div className="border-t border-slate-800 p-4">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 px-3.5 py-3 text-[11px] text-slate-400">
-            <div className="flex items-center justify-between">
+        <div className="border-t border-slate-800 p-3.5 xl:p-4">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2.5 text-[11px] text-slate-400">
+            <div className="flex items-center justify-between gap-2">
               <span>数据源状态</span>
               <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 {isLive ? "实盘同步" : "演示数据"}
               </span>
             </div>
-            <div className="mt-1.5 flex items-center justify-between">
+            <div className="mt-1.5 flex items-center justify-between gap-2">
               <span>Garmin 节点</span>
               <span className="font-medium text-slate-300">
                 {garmin?.region === "global" ? "国际区 Global" : "中国区 CN"}
@@ -185,128 +193,151 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean Komoot Top Bar */}
-        <header className="theme-shell sticky top-0 z-20 flex h-16 shrink-0 flex-wrap items-center justify-between gap-3 border-b px-4 lg:px-6">
-          {/* Mobile nav pills */}
-          <div className="flex items-center gap-2 lg:hidden">
-            <div className="flex gap-1 overflow-x-auto">
-              {NAV_ITEMS.map((item) => {
-                const active = pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`rounded-full px-3 py-1 text-xs whitespace-nowrap transition ${
-                      active
-                        ? "theme-nav-active font-medium"
-                        : "text-slate-400"
+        {/* Sleek Frosted-Glass Top Bar */}
+        <header className="app-header-glass sticky top-0 z-20 shrink-0 border-b">
+          <div
+            className={`app-drag-region flex h-14 items-center justify-between gap-3 px-4 lg:px-6 ${
+              isDesktopApp ? "pr-[144px] lg:pr-[152px]" : ""
+            }`}
+          >
+            {/* Left: Page Title + Context-Aware Pill Filters */}
+            <div className="app-no-drag flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="theme-accent-soft flex h-7 w-7 items-center justify-center rounded-lg lg:hidden">
+                  <Compass className="h-4 w-4" />
+                </span>
+                <ActiveNavIcon className="hidden h-4 w-4 shrink-0 text-[var(--accent)] lg:block" />
+                <span className="truncate text-[14px] font-bold tracking-tight text-[var(--text-primary)]">
+                  {activeNav.label}
+                </span>
+              </div>
+
+              {(showRangeFilter || showSportFilter) && (
+                <span className="hidden h-4 w-px bg-[var(--border-hover)] sm:inline-block" />
+              )}
+
+              <div className="hidden items-center gap-2 sm:flex">
+                {showRangeFilter && (
+                  <div className="komoot-segment-track flex items-center rounded-full p-0.5">
+                    {RANGE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        onClick={() => setDays(opt.value)}
+                        className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition ${
+                          days === opt.value
+                            ? "komoot-segment-active"
+                            : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {showSportFilter && (
+                  <div className="komoot-segment-track flex items-center rounded-full p-0.5">
+                    {SPORT_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        onClick={() => setSport(opt.value)}
+                        className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition ${
+                          sport === opt.value
+                            ? "komoot-segment-active"
+                            : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right: Unified Status Capsule + Sync Pill */}
+            <div className="app-no-drag flex shrink-0 items-center gap-2">
+              {syncNotice && (
+                <span className="hidden items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-500 2xl:inline-flex">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {syncNotice}
+                </span>
+              )}
+
+              <Link
+                href="/settings"
+                title={`Garmin: ${formatRelativeTime(garmin?.lastSyncedAt)} · ICU: ${formatRelativeTime(icu?.lastSyncedAt)}`}
+                className="hidden items-center gap-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)]/75 px-3 py-1.5 text-[11.5px] text-[var(--text-muted)] transition hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] md:inline-flex"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      garmin?.status === "error"
+                        ? "bg-rose-500"
+                        : "bg-emerald-500"
                     }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
+                  />
+                  <span>Garmin</span>
+                  <span className="hidden text-[11px] opacity-75 xl:inline">
+                    · {formatRelativeTime(garmin?.lastSyncedAt)}
+                  </span>
+                </span>
+                <span className="h-3 w-px bg-[var(--border-hairline)]" />
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      icu?.status === "error" ? "bg-rose-500" : "bg-emerald-500"
+                    }`}
+                  />
+                  <span>ICU</span>
+                  <span className="hidden text-[11px] opacity-75 xl:inline">
+                    · {formatRelativeTime(icu?.lastSyncedAt)}
+                  </span>
+                </span>
+              </Link>
+
+              <button
+                onClick={() => syncMutation.mutate()}
+                disabled={syncMutation.isPending}
+                className="theme-btn-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition disabled:opacity-60"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${
+                    syncMutation.isPending ? "animate-spin" : ""
+                  }`}
+                />
+                <span>{syncMutation.isPending ? "同步中..." : "立即同步"}</span>
+              </button>
             </div>
           </div>
 
-          {/* Context-Aware Komoot Top Bar Filters */}
-          <div className="hidden items-center gap-2.5 sm:flex">
-            {showRangeFilter && (
-              <div className="komoot-segment-track flex items-center rounded-xl p-1">
-                {RANGE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    onClick={() => setDays(opt.value)}
-                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
-                      days === opt.value
-                        ? "komoot-segment-active"
-                        : "text-slate-400 hover:text-slate-200"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {showSportFilter && (
-              <div className="komoot-segment-track flex items-center rounded-xl p-1">
-                {SPORT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    onClick={() => setSport(opt.value)}
-                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
-                      sport === opt.value
-                        ? "komoot-segment-active"
-                        : "text-slate-400 hover:text-slate-200"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {!showRangeFilter && !showSportFilter && (
-              <div className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
-                {activeNavTitle}
-              </div>
-            )}
-          </div>
-
-          {/* Right Status + Primary Pill Button */}
-          <div className="flex items-center gap-2">
-            {syncNotice && (
-              <span className="hidden items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] text-emerald-400 xl:inline-flex">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                {syncNotice}
-              </span>
-            )}
-
-            <Link
-              href="/settings"
-              className="hidden items-center gap-1.5 rounded-full border border-slate-800 px-3 py-1 text-xs text-slate-400 transition hover:text-slate-200 md:flex"
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  garmin?.status === "error" ? "bg-rose-500" : "bg-emerald-500"
-                }`}
-              />
-              <span>Garmin · {formatRelativeTime(garmin?.lastSyncedAt)}</span>
-            </Link>
-
-            <Link
-              href="/settings"
-              className="hidden items-center gap-1.5 rounded-full border border-slate-800 px-3 py-1 text-xs text-slate-400 transition hover:text-slate-200 md:flex"
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  icu?.status === "error" ? "bg-rose-500" : "bg-emerald-500"
-                }`}
-              />
-              <span>ICU · {formatRelativeTime(icu?.lastSyncedAt)}</span>
-            </Link>
-
-            <button
-              onClick={() => syncMutation.mutate()}
-              disabled={syncMutation.isPending}
-              className="theme-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition disabled:opacity-60"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${
-                  syncMutation.isPending ? "animate-spin" : ""
-                }`}
-              />
-              {syncMutation.isPending ? "同步中..." : "立即同步"}
-            </button>
+          {/* Narrow Window / Mobile Horizontal Nav Strip */}
+          <div className="flex items-center gap-1 overflow-x-auto border-t border-[var(--border-hairline)] px-4 py-1.5 lg:hidden">
+            {NAV_ITEMS.map((item) => {
+              const active =
+                pathname === item.href || pathname.startsWith(item.href + "/");
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`rounded-full px-3 py-1 text-xs whitespace-nowrap transition ${
+                    active
+                      ? "theme-nav-active font-semibold"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
         </header>
 
         <main
           className={
             pathname === "/routes"
-              ? "relative h-[calc(100vh-4rem)] w-full flex-1 overflow-hidden p-0"
-              : "mx-auto w-full max-w-[1400px] flex-1 p-5 lg:p-7"
+              ? "relative h-[calc(100vh-3.5rem)] w-full flex-1 overflow-hidden p-0"
+              : "mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-5 lg:p-6 xl:p-7"
           }
         >
           {children}

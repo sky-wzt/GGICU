@@ -1,0 +1,131 @@
+<view class="page-wrap">
+  <view wx:if="{{error}}" class="error-card">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading-box">正在加载活动深度数据...</view>
+
+  <block wx:if="{{!loading && activity}}">
+    <!-- Hero Header -->
+    <view class="card">
+      <view class="hero-top">
+        <text class="pill {{sportMeta.pillClass}}">{{sportMeta.label}}</text>
+        <text class="hero-date tabular">{{activity.date}}</text>
+      </view>
+      <view class="hero-title">{{activity.name}}</view>
+
+      <view class="icu-note-box">
+        <view class="note-row">
+          <text class="note-tag">感受：{{feelLabel}}</text>
+          <text class="note-tag tabular">RPE：{{icuMetrics.rpe ? icuMetrics.rpe + '/10' : '未填写'}}</text>
+        </view>
+        <view wx:if="{{icuMetrics.description}}" class="note-desc">{{icuMetrics.description}}</view>
+      </view>
+
+      <view style="margin-top: 20rpx;">
+        <view class="btn-primary" bindtap="openEditor">编辑 ICU 活动信息 / 感受</view>
+      </view>
+    </view>
+
+    <!-- Core Metrics Grid -->
+    <view class="card">
+      <view class="card-title" style="margin-bottom: 18rpx;">核心训练指标</view>
+      <view class="kpi-grid tabular">
+        <view class="inset-box">
+          <view class="kpi-k">时长</view>
+          <view class="kpi-v">{{durationText}}</view>
+        </view>
+        <view class="inset-box">
+          <view class="kpi-k">距离</view>
+          <view class="kpi-v">{{distanceText}}</view>
+        </view>
+        <view class="inset-box">
+          <view class="kpi-k">爬升</view>
+          <view class="kpi-v">{{activity.elevationGainM ? activity.elevationGainM + 'm' : '--'}}</view>
+        </view>
+        <view class="inset-box">
+          <view class="kpi-k">均速 / 配速</view>
+          <view class="kpi-v">{{speedText}}</view>
+        </view>
+        <view class="inset-box">
+          <view class="kpi-k">Load / IF</view>
+          <view class="kpi-v" style="color: #6d28d9;">
+            {{activity.icuLoadTss !== null ? activity.icuLoadTss : '--'}}
+            <text class="kpi-sub">{{activity.intensityFactor !== null ? ' / ' + activity.intensityFactor : ''}}</text>
+          </view>
+        </view>
+        <view class="inset-box">
+          <view class="kpi-k">NP / 均功</view>
+          <view class="kpi-v" style="color: #0d8a72;">
+            {{activity.normalizedPower ? activity.normalizedPower + 'W' : '--'}}
+            <text class="kpi-sub">{{activity.avgPower ? ' (' + activity.avgPower + 'W)' : ''}}</text>
+          </view>
+        </view>
+        <view class="inset-box">
+          <view class="kpi-k">均心率 / 最大</view>
+          <view class="kpi-v" style="color: #be123c;">
+            {{activity.avgHr || '--'}}
+            <text class="kpi-sub">{{activity.maxHr ? ' / ' + activity.maxHr : ''}}</text>
+          </view>
+        </view>
+        <view class="inset-box">
+          <view class="kpi-k">解耦率</view>
+          <view class="kpi-v">{{activity.decouplingPct !== null ? activity.decouplingPct + '%' : '--'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Power Zones -->
+    <view wx:if="{{powerZones.length > 0}}" class="card">
+      <view class="card-title" style="margin-bottom: 18rpx;">功率区间分布</view>
+      <view wx:for="{{powerZones}}" wx:key="id" class="zone-row">
+        <text class="zone-id tabular">{{item.id}}</text>
+        <view class="zone-track">
+          <view class="zone-fill" style="width: {{item.pct}}%; background-color: {{item.color}};"></view>
+        </view>
+        <text class="zone-val tabular">{{item.dur}} ({{item.pct}}%)</text>
+      </view>
+    </view>
+
+    <!-- HR Zones -->
+    <view wx:if="{{hrZones.length > 0}}" class="card">
+      <view class="card-title" style="margin-bottom: 18rpx;">心率区间分布</view>
+      <view wx:for="{{hrZones}}" wx:key="id" class="zone-row">
+        <text class="zone-id tabular">{{item.id}}</text>
+        <view class="zone-track">
+          <view class="zone-fill" style="width: {{item.pct}}%; background-color: {{item.color}};"></view>
+        </view>
+        <text class="zone-val tabular">{{item.dur}} ({{item.pct}}%)</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- Edit ICU Modal -->
+  <view wx:if="{{editing}}" class="modal-mask">
+    <view class="modal-box">
+      <view class="card-title" style="margin-bottom: 20rpx;">编辑 Intervals.icu 活动信息</view>
+
+      <view class="field-label">活动名称</view>
+      <input class="field-input" value="{{editName}}" bindinput="onEditName" />
+
+      <view class="field-label">主观感受 (Feel)</view>
+      <view class="feel-grid">
+        <view
+          wx:for="{{feelOptions}}"
+          wx:key="value"
+          class="feel-chip {{editFeel === item.value ? 'feel-chip-active' : ''}}"
+          data-val="{{item.value}}"
+          bindtap="onPickFeel"
+        >{{item.label}}</view>
+      </view>
+
+      <view class="field-label">自觉强度 RPE (1-10)</view>
+      <input class="field-input" type="number" placeholder="1 - 10，可留空" value="{{editRpe}}" bindinput="onEditRpe" />
+
+      <view class="field-label">训练备注</view>
+      <textarea class="field-textarea" placeholder="记录路况、体感、补给或训练总结..." value="{{editDesc}}" bindinput="onEditDesc" />
+
+      <view class="modal-actions">
+        <view class="btn-soft" bindtap="closeEditor">取消</view>
+        <view class="btn-primary" bindtap="onSaveEdit">{{saving ? '保存中...' : '保存并同步 ICU'}}</view>
+      </view>
+    </view>
+  </view>
+</view>

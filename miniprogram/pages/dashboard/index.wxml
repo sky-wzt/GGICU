@@ -1,0 +1,221 @@
+<view class="page-wrap">
+  <!-- Top Controls -->
+  <view class="top-bar">
+    <view class="segment-bar">
+      <view
+        class="segment-item {{days === 7 ? 'segment-item-active' : ''}}"
+        data-days="7"
+        bindtap="onSelectDays"
+      >7D</view>
+      <view
+        class="segment-item {{days === 30 ? 'segment-item-active' : ''}}"
+        data-days="30"
+        bindtap="onSelectDays"
+      >30D</view>
+      <view
+        class="segment-item {{days === 90 ? 'segment-item-active' : ''}}"
+        data-days="90"
+        bindtap="onSelectDays"
+      >90D</view>
+    </view>
+
+    <view class="btn-primary" bindtap="onTriggerSync">
+      {{syncing ? '同步中...' : '立即同步'}}
+    </view>
+  </view>
+
+  <!-- Error Banner -->
+  <view wx:if="{{error}}" class="error-card">
+    <view style="font-weight: 700; margin-bottom: 8rpx;">连接电脑服务失败</view>
+    <view>{{error}}</view>
+    <view style="margin-top: 16rpx;">
+      <text class="btn-soft" bindtap="goSettings">前往设置检查服务器地址</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-box">正在加载训练与恢复看板...</view>
+
+  <block wx:if="{{!loading && today}}">
+    <!-- Recovery & Readiness Card -->
+    <view class="card" bindtap="goWellness">
+      <view class="card-header">
+        <view>
+          <view class="title-row">
+            <text class="card-title">恢复与身体状态</text>
+            <text class="pill {{readiness.pillClass}}">{{readiness.label}}</text>
+          </view>
+          <view class="card-sub tabular">Garmin 生理传感 · {{today.date}}</view>
+        </view>
+      </view>
+
+      <view class="grid-2">
+        <!-- Body Battery -->
+        <view class="inset-box metric-tile">
+          <view class="tile-label">身体电量 (峰 / 谷)</view>
+          <view class="bb-stack tabular">
+            <view class="metric-val">{{today.bodyBatteryHigh !== null ? today.bodyBatteryHigh : '--'}}</view>
+            <view class="metric-val">{{today.bodyBatteryLow !== null ? today.bodyBatteryLow : '--'}}</view>
+          </view>
+          <view class="tile-sub tabular">{{bbDrainText}}</view>
+        </view>
+
+        <!-- Sleep -->
+        <view class="inset-box metric-tile">
+          <view class="tile-label">睡眠得分</view>
+          <view class="metric-row tabular">
+            <text class="metric-val">{{today.sleepScore !== null ? today.sleepScore : '--'}}</text>
+            <text class="metric-unit">分</text>
+          </view>
+          <view class="tile-sub tabular">时长 {{sleepDurationText}}</view>
+        </view>
+
+        <!-- Nightly HRV -->
+        <view class="inset-box metric-tile">
+          <view class="tile-label">夜间 HRV</view>
+          <view class="metric-row tabular">
+            <text class="metric-val">{{today.hrvMs !== null ? today.hrvMs : '--'}}</text>
+            <text class="metric-unit">ms</text>
+          </view>
+          <view class="tile-sub-row">
+            <text class="{{hrvStatusClass}}" style="font-weight: 600;">● {{hrvStatusLabel}}</text>
+            <text class="tabular">{{today.hrvBaselineLow || '--'}}-{{today.hrvBaselineHigh || '--'}}</text>
+          </view>
+        </view>
+
+        <!-- Resting HR -->
+        <view class="inset-box metric-tile">
+          <view class="tile-label">静息心率</view>
+          <view class="metric-row tabular">
+            <text class="metric-val">{{today.restingHr !== null ? today.restingHr : '--'}}</text>
+            <text class="metric-unit">bpm</text>
+          </view>
+          <view class="tile-sub tabular">日均压力 {{today.stressAvg !== null ? today.stressAvg : '--'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Fitness & Form Card -->
+    <view class="card">
+      <view class="card-header">
+        <view>
+          <view class="card-title">体能与训练状态</view>
+          <view class="card-sub">Intervals.icu PMC × Garmin</view>
+        </view>
+        <text class="pill {{formZone.pillClass}}">{{formZone.zhLabel}}</text>
+      </view>
+
+      <view class="grid-2">
+        <view class="inset-box">
+          <view class="tile-label">CTL 体能</view>
+          <view class="metric-val tabular" style="color: #0891b2;">
+            {{today.ctlFitness !== null ? today.ctlFitness : '--'}}
+          </view>
+          <view class="tile-sub tabular">
+            周爬升 {{today.rampRate !== null ? (today.rampRate > 0 ? '+' + today.rampRate : today.rampRate) : '--'}}
+          </view>
+        </view>
+        <view class="inset-box">
+          <view class="tile-label">ATL 疲劳</view>
+          <view class="metric-val tabular" style="color: #7c3aed;">
+            {{today.atlFatigue !== null ? today.atlFatigue : '--'}}
+          </view>
+          <view class="tile-sub">{{trainingStatusLabel}}</view>
+        </view>
+        <view class="inset-box">
+          <view class="tile-label">TSB 状态</view>
+          <view class="metric-val tabular" style="color: {{formZone.color}};">
+            {{today.tsbForm !== null ? (today.tsbForm > 0 ? '+' + today.tsbForm : today.tsbForm) : '--'}}
+          </view>
+          <view class="tile-sub" style="color: {{formZone.color}};">{{formZone.label}}</view>
+        </view>
+        <view class="inset-box">
+          <view class="tile-label">eFTP / VO2max</view>
+          <view class="metric-row tabular">
+            <text class="metric-val" style="color: #d97706;">{{today.eFtp !== null ? today.eFtp : '--'}}</text>
+            <text class="metric-unit">W</text>
+          </view>
+          <view class="tile-sub tabular">VO2max {{today.vo2Max !== null ? today.vo2Max : '--'}}</view>
+        </view>
+      </view>
+
+      <!-- TSB Spectrum Bar -->
+      <view class="spectrum-wrap">
+        <view class="spectrum-track">
+          <view class="spectrum-dot" style="left: {{tsbPct}}%;"></view>
+        </view>
+        <view class="spectrum-labels">
+          <text>过载</text>
+          <text>最优 (-30~-10)</text>
+          <text>灰区</text>
+          <text>充沛</text>
+          <text>退训</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- PMC Chart -->
+    <view class="card">
+      <view class="card-header">
+        <view>
+          <view class="card-title">体能与负荷趋势 (PMC)</view>
+          <view class="card-sub">青线 CTL · 紫线 ATL · 虚线 14 日预测</view>
+        </view>
+      </view>
+      <canvas id="pmcCanvas" type="2d" class="chart-canvas" style="height: 360rpx;"></canvas>
+    </view>
+
+    <!-- Garmin 4-Week Load Focus -->
+    <view class="card">
+      <view class="card-header">
+        <view>
+          <view class="card-title">Garmin 4周负荷聚焦</view>
+          <view class="card-sub">
+            急性/慢性负荷比 {{today.garminLoadRatio !== null ? today.garminLoadRatio : '--'}}（最优 0.80–1.30）
+          </view>
+        </view>
+      </view>
+
+      <view wx:for="{{loadFocus}}" wx:key="label" class="focus-item">
+        <view class="focus-head">
+          <text class="focus-label">{{item.label}}</text>
+          <text class="focus-val tabular">{{item.value}} <text class="focus-status">({{item.status}})</text></text>
+        </view>
+        <view class="focus-bar-bg">
+          <view class="focus-bar-fill" style="width: {{item.pct}}%; background-color: {{item.color}};"></view>
+        </view>
+        <view class="focus-range">目标带 {{item.range}}</view>
+      </view>
+    </view>
+
+    <!-- Recent Activities -->
+    <view class="card">
+      <view class="card-header">
+        <view class="card-title">近期活动记录</view>
+        <text class="link-more" bindtap="goActivities">查看全部 →</text>
+      </view>
+
+      <view
+        wx:for="{{recentActivities}}"
+        wx:key="id"
+        class="act-row"
+        data-id="{{item.id}}"
+        bindtap="goActivityDetail"
+      >
+        <view class="act-top">
+          <text class="act-name">{{item.name}}</text>
+          <text class="pill {{item.sportPill}}">{{item.sportLabel}}</text>
+        </view>
+        <view class="act-meta tabular">
+          <text>{{item.date}}</text>
+          <text>· {{item.durationText}}</text>
+          <text wx:if="{{item.distanceText}}">· {{item.distanceText}}</text>
+        </view>
+        <view class="act-stats tabular">
+          <text class="stat-load">Load {{item.loadText}}{{item.ifText ? ' / IF ' + item.ifText : ''}}</text>
+          <text class="stat-np">NP {{item.npText}}</text>
+          <text class="stat-hr">HR {{item.hrText}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

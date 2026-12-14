@@ -342,7 +342,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       {/* Row 1: Dual Core Hero (Garmin Recovery + ICU/Garmin Form) */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         {/* Left: Garmin Recovery & Readiness (Komoot Refined Card) */}
         <section className="glass-card flex flex-col justify-between rounded-2xl p-5">
           {(() => {
@@ -405,7 +405,7 @@ export default function DashboardPage() {
                 </div>
 
                 {/* 4 Unified Recovery Metric + 14D Trend Cards */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4">
                   {/* 1. Body Battery + 14D Range Bar */}
                   <Link
                     href="/wellness"
@@ -576,7 +576,7 @@ export default function DashboardPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4">
             <div className="rounded-xl border border-slate-800/80 bg-slate-950/55 p-3">
               <div className="text-[11px] text-slate-400">CTL 体能</div>
               <div className="mt-1 text-2xl font-bold text-cyan-300 tabular-nums">
@@ -688,8 +688,8 @@ export default function DashboardPage() {
       )}
 
       {/* Row 2: PMC Chart (70%) + Garmin 4-Week Load Focus (30%) */}
-      <div className="grid gap-4 lg:grid-cols-12">
-        <section className="rounded-2xl border border-slate-800/90 bg-[#0e1525] p-5 lg:col-span-8">
+      <div className="grid gap-4 xl:grid-cols-12">
+        <section className="rounded-2xl border border-slate-800/90 bg-[#0e1525] p-5 xl:col-span-8">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-white">
@@ -720,7 +720,7 @@ export default function DashboardPage() {
           <EChartBox option={pmcOption} height={270} />
         </section>
 
-        <section className="flex flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#0e1525] p-5 lg:col-span-4">
+        <section className="flex flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#0e1525] p-5 xl:col-span-4">
           <div>
             <div className="mb-4 flex items-center justify-between">
               <div>
@@ -799,8 +799,8 @@ export default function DashboardPage() {
       </div>
 
       {/* Row 3: Recent ICU Activity Feed */}
-      <section className="rounded-2xl border border-slate-800/90 bg-[#0e1525] p-5">
-        <div className="mb-4 flex items-center justify-between">
+      <section className="overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0e1525]">
+        <div className="flex items-center justify-between px-5 pt-5 pb-3.5">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-violet-400" />
             <h3 className="text-sm font-semibold text-white">
@@ -815,18 +815,34 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[780px] border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
-                <th className="pb-2.5 font-medium">日期</th>
-                <th className="pb-2.5 font-medium">活动名称</th>
-                <th className="pb-2.5 font-medium">类型</th>
-                <th className="pb-2.5 font-medium">时长 / 距离</th>
-                <th className="pb-2.5 font-medium">Load / IF</th>
-                <th className="pb-2.5 font-medium">NP / 均心率</th>
-                <th className="pb-2.5 font-medium">解耦率</th>
-                <th className="pb-2.5 text-right font-medium">课表达成</th>
+              <tr className="border-y border-slate-800 bg-slate-900/40 text-[11px] text-slate-400">
+                <th className="w-[104px] py-2.5 pr-3 pl-5 text-left font-semibold whitespace-nowrap">
+                  日期
+                </th>
+                <th className="min-w-[160px] max-w-[260px] px-3 py-2.5 text-left font-semibold whitespace-nowrap">
+                  活动名称
+                </th>
+                <th className="w-[74px] px-2.5 py-2.5 text-center font-semibold whitespace-nowrap">
+                  类型
+                </th>
+                <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">
+                  时长 / 距离
+                </th>
+                <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">
+                  Load / IF
+                </th>
+                <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">
+                  NP / 均心率
+                </th>
+                <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">
+                  解耦率
+                </th>
+                <th className="py-2.5 pr-5 pl-3 text-right font-semibold whitespace-nowrap">
+                  课表达成
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
@@ -837,33 +853,34 @@ export default function DashboardPage() {
                     key={act.id}
                     className="transition hover:bg-slate-800/35"
                   >
-                    <td className="py-3 text-slate-400 tabular-nums">
+                    <td className="py-3 pr-3 pl-5 align-middle whitespace-nowrap text-slate-400 tabular-nums">
                       {act.date}
                     </td>
-                    <td className="py-3">
+                    <td className="max-w-[260px] px-3 py-3 align-middle">
                       <Link
                         href={`/activities/${act.id}`}
-                        className="font-medium text-slate-100 hover:text-cyan-300"
+                        title={act.name}
+                        className="block truncate font-medium text-slate-100 hover:text-cyan-300"
                       >
                         {act.name}
                       </Link>
                     </td>
-                    <td className="py-3">
+                    <td className="px-2.5 py-3 text-center align-middle whitespace-nowrap">
                       <span
-                        className={`rounded-md border px-2 py-0.5 text-[11px] ${sportMeta.bg} ${sportMeta.color}`}
+                        className={`inline-block rounded-md border px-2 py-0.5 text-[11px] leading-tight ${sportMeta.bg} ${sportMeta.color}`}
                       >
                         {sportMeta.label}
                       </span>
                     </td>
-                    <td className="py-3 text-slate-300 tabular-nums">
-                      {formatDuration(act.durationSec)}
+                    <td className="px-3 py-3 text-right align-middle whitespace-nowrap text-slate-300 tabular-nums">
+                      <span>{formatDuration(act.durationSec)}</span>
                       {act.distanceM > 0 && (
                         <span className="ml-1.5 text-slate-500">
                           · {formatDistanceKm(act.distanceM)}
                         </span>
                       )}
                     </td>
-                    <td className="py-3 tabular-nums">
+                    <td className="px-3 py-3 text-right align-middle whitespace-nowrap tabular-nums">
                       <span className="font-semibold text-violet-300">
                         {act.icuLoadTss ?? "--"}
                       </span>
@@ -873,7 +890,7 @@ export default function DashboardPage() {
                         </span>
                       )}
                     </td>
-                    <td className="py-3 text-slate-300 tabular-nums">
+                    <td className="px-3 py-3 text-right align-middle whitespace-nowrap text-slate-300 tabular-nums">
                       <span className="text-cyan-300">
                         {act.normalizedPower ? `${act.normalizedPower}W` : "--"}
                       </span>
@@ -882,7 +899,7 @@ export default function DashboardPage() {
                         {act.avgHr ? `${act.avgHr} bpm` : "--"}
                       </span>
                     </td>
-                    <td className="py-3 tabular-nums">
+                    <td className="px-3 py-3 text-right align-middle whitespace-nowrap tabular-nums">
                       {act.decouplingPct !== null ? (
                         <span
                           className={
@@ -898,7 +915,7 @@ export default function DashboardPage() {
                         <span className="text-slate-500">--</span>
                       )}
                     </td>
-                    <td className="py-3 text-right tabular-nums">
+                    <td className="py-3 pr-5 pl-3 text-right align-middle whitespace-nowrap tabular-nums">
                       {act.compliancePct !== null ? (
                         <span
                           className={

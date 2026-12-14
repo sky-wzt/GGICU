@@ -306,12 +306,43 @@ export default function RoutesPage() {
 
   const [isImporting, setIsImporting] = useState(false);
   const importingRef = useRef(false);
+  const [offsetMenuOpen, setOffsetMenuOpen] = useState(false);
+  const [rectifying, setRectifying] = useState(false);
+
+  useEffect(() => {
+    setOffsetMenuOpen(false);
+  }, [selectedId]);
 
   const { data, isLoading } = useQuery<RoutesApiResponse>({
     queryKey: ["composite-routes", year, sport],
     queryFn: () =>
       fetch(`/api/routes?year=${year}&sport=${sport}`).then((r) => r.json()),
   });
+
+  const handleSetOffsetMode = useCallback(
+    async (
+      activityId: string,
+      offsetMode: "none" | "undo_gcj2wgs" | "gcj2wgs"
+    ) => {
+      if (rectifying) return;
+      setRectifying(true);
+      try {
+        const res = await fetch("/api/routes", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ activityId, offsetMode }),
+        });
+        if (res.ok) {
+          await qc.invalidateQueries({ queryKey: ["composite-routes"] });
+          await qc.invalidateQueries({ queryKey: ["annual-routes"] });
+          setOffsetMenuOpen(false);
+        }
+      } finally {
+        setRectifying(false);
+      }
+    },
+    [qc, rectifying]
+  );
 
   const runFullImport = useCallback(async () => {
     if (importingRef.current) return;
@@ -989,7 +1020,74 @@ export default function RoutesPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="relative flex items-center gap-2">
+            <button
+              onClick={() => setOffsetMenuOpen((v) => !v)}
+              disabled={rectifying}
+              title="切换轨迹坐标系纠偏模式"
+              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${
+                selectedRoute.offsetMode && selectedRoute.offsetMode !== "none"
+                  ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                  : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Crosshair className="h-3 w-3" />
+              <span>
+                {rectifying
+                  ? "纠偏中..."
+                  : selectedRoute.offsetMode === "undo_gcj2wgs"
+                    ? "已纠偏 · iGPSPORT"
+                    : selectedRoute.offsetMode === "gcj2wgs"
+                      ? "已纠偏 · GCJ-02"
+                      : "坐标纠偏"}
+              </span>
+            </button>
+
+            {offsetMenuOpen && (
+              <div className="absolute right-0 bottom-11 z-[500] w-56 space-y-1 rounded-xl border border-white/15 bg-[#141814]/98 p-2 text-[11px] shadow-2xl backdrop-blur-xl">
+                <div className="px-2 py-1 text-[10px] font-semibold text-slate-400">
+                  轨迹坐标系基准纠偏
+                </div>
+                {[
+                  {
+                    id: "none" as const,
+                    label: "原始 WGS-84（Garmin 标准）",
+                    desc: "标准 GPS 原始坐标",
+                  },
+                  {
+                    id: "undo_gcj2wgs" as const,
+                    label: "反向纠偏（iGPSPORT 同步修复）",
+                    desc: "修复第三方同步多做一次逆偏",
+                  },
+                  {
+                    id: "gcj2wgs" as const,
+                    label: "火星坐标纠偏（GCJ-02 → WGS-84）",
+                    desc: "修复高德/行者/Keep 双重偏移",
+                  },
+                ].map((opt) => {
+                  const active = (selectedRoute.offsetMode ?? "none") === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() =>
+                        handleSetOffsetMode(selectedRoute.activityId, opt.id)
+                      }
+                      className={`flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left transition ${
+                        active
+                          ? "bg-[var(--accent)]/20 text-white ring-1 ring-[var(--accent)]/60"
+                          : "text-slate-300 hover:bg-white/8 hover:text-white"
+                      }`}
+                    >
+                      <span className="font-semibold">{opt.label}</span>
+                      <span className="text-[10px] text-slate-400">
+                        {opt.desc}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <Link
               href={`/activities/${selectedRoute.activityId}`}
               className="theme-btn-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow transition"
@@ -997,7 +1095,10 @@ export default function RoutesPage() {
               活动遥测 <ExternalLink className="h-3 w-3" />
             </Link>
             <button
-              onClick={() => setSelectedId(null)}
+              onClick={() => {
+                setOffsetMenuOpen(false);
+                setSelectedId(null);
+              }}
               title="关闭选中"
               className="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 text-slate-400 transition hover:bg-white/10 hover:text-white"
             >

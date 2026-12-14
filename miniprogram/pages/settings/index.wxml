@@ -1,0 +1,73 @@
+<view class="page-wrap">
+  <!-- Backend Server Address -->
+  <view class="card">
+    <view class="card-title">后端服务地址</view>
+    <view class="card-sub" style="margin-bottom: 18rpx;">
+      同 Wi-Fi 填电脑局域网 IP（如 http://192.168.3.12:3000）；外网可填 Tailscale IP 或 HTTPS 域名
+    </view>
+
+    <input
+      class="url-input"
+      value="{{baseUrl}}"
+      placeholder="http://192.168.3.12:3000"
+      bindinput="onUrlInput"
+    />
+
+    <view class="btn-row">
+      <view class="btn-primary" bindtap="onSaveUrl">保存并测试连接</view>
+      <view class="btn-soft" bindtap="onResetDefault">恢复默认</view>
+    </view>
+
+    <view wx:if="{{testResult}}" class="test-banner {{testOk ? 'test-ok' : 'test-err'}}">
+      {{testResult}}
+    </view>
+  </view>
+
+  <!-- Sync Providers Status -->
+  <view class="card">
+    <view class="card-header">
+      <view>
+        <view class="card-title">数据源同步状态</view>
+        <view class="card-sub">账号与密钥安全保存在电脑端加密库中</view>
+      </view>
+      <view class="btn-soft" bindtap="onTriggerSync">
+        {{syncing ? '同步中...' : '立即同步'}}
+      </view>
+    </view>
+
+    <view class="provider-row">
+      <view class="p-left">
+        <text class="p-dot {{garminStatus && garminStatus.status === 'error' ? 'dot-err' : 'dot-ok'}}"></text>
+        <text class="p-name">Garmin Connect</text>
+      </view>
+      <text class="p-meta">
+        {{garminStatus ? (garminStatus.mode === 'live' ? '实盘 · ' + garminStatus.timeText : '演示模式') : '未连接'}}
+      </text>
+    </view>
+
+    <view class="provider-row">
+      <view class="p-left">
+        <text class="p-dot {{icuStatus && icuStatus.status === 'error' ? 'dot-err' : 'dot-ok'}}"></text>
+        <text class="p-name">Intervals.icu</text>
+      </view>
+      <text class="p-meta">
+        {{icuStatus ? (icuStatus.mode === 'live' ? '实盘 · ' + icuStatus.timeText : '演示模式') : '未连接'}}
+      </text>
+    </view>
+
+    <view wx:if="{{serverInfo && serverInfo.counts}}" class="counts-bar tabular">
+      <text>活动 {{serverInfo.counts.activities}}</text>
+      <text>· 恢复天数 {{serverInfo.counts.wellness}}</text>
+      <text>· 课表 {{serverInfo.counts.workouts}}</text>
+    </view>
+  </view>
+
+  <!-- iPhone Guide -->
+  <view class="card">
+    <view class="card-title" style="margin-bottom: 12rpx;">iPhone 真机使用提示</view>
+    <view class="guide-item">1. 在电脑端用「微信开发者工具」导入本项目的 miniprogram 目录；</view>
+    <view class="guide-item">2. 顶部「详情 → 本地设置」勾选「不校验合法域名、TLS 版本及 HTTPS 证书」；</view>
+    <view class="guide-item">3. 点击工具栏「预览」生成二维码，用 iPhone 微信扫码即可直接打开；</view>
+    <view class="guide-item">4. 若要正式提交审核上线给他人使用，需将后端部署至带 HTTPS 域名的服务器并在微信公众平台配置 request 合法域名。</view>
+  </view>
+</view>

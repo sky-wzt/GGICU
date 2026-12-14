@@ -194,6 +194,22 @@ textarea {
   border-color: var(--border-hairline);
 }
 
+/* Sleek translucent frosted header that blends into the canvas */
+.app-header-glass {
+  background-color: color-mix(in srgb, var(--surface-canvas) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  border-color: var(--border-hairline);
+}
+
+.app-drag-region {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
 .theme-nav-active {
   background-color: var(--accent-soft);
   color: var(--accent-soft-text);

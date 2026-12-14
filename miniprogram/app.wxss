@@ -1,0 +1,176 @@
+/* Komoot Outdoor Endurance Design System for WeChat Mini Program */
+page {
+  background-color: #f4f3ee;
+  color: #1c2218;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 26rpx;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+view, text, scroll-view, input, textarea, button {
+  box-sizing: border-box;
+}
+
+.page-wrap {
+  padding: 24rpx 24rpx 48rpx;
+}
+
+.card {
+  background-color: #ffffff;
+  border-radius: 28rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  border: 1rpx solid rgba(28, 34, 24, 0.08);
+  box-shadow: 0 4rpx 20rpx rgba(24, 28, 18, 0.045);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  gap: 16rpx;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1c2218;
+  letter-spacing: -0.5rpx;
+}
+
+.card-sub {
+  font-size: 22rpx;
+  color: #6c7566;
+  margin-top: 4rpx;
+}
+
+.inset-box {
+  background-color: #f3f2ec;
+  border-radius: 20rpx;
+  padding: 20rpx;
+  border: 1rpx solid rgba(28, 34, 24, 0.06);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pill Segments */
+.segment-bar {
+  display: inline-flex;
+  align-items: center;
+  background-color: #eae8e0;
+  border-radius: 999rpx;
+  padding: 6rpx;
+  border: 1rpx solid rgba(28, 34, 24, 0.07);
+}
+
+.segment-item {
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #6c7566;
+}
+
+.segment-item-active {
+  background-color: #ffffff;
+  color: #1c2218;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+}
+
+/* Primary Komoot Moss Button */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #4f850d;
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 600;
+  padding: 14rpx 28rpx;
+  border-radius: 999rpx;
+  line-height: 1.2;
+}
+
+.btn-primary:active {
+  background-color: #3f6c08;
+}
+
+.btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #eaf3dc;
+  color: #396306;
+  font-size: 24rpx;
+  font-weight: 600;
+  padding: 14rpx 28rpx;
+  border-radius: 999rpx;
+  line-height: 1.2;
+}
+
+/* Status Badges */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 600;
+}
+
+.pill-emerald {
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.pill-sky {
+  background-color: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+}
+
+.pill-amber {
+  background-color: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+
+.pill-violet {
+  background-color: rgba(124, 58, 237, 0.12);
+  color: #6d28d9;
+}
+
+.pill-rose {
+  background-color: rgba(225, 29, 72, 0.12);
+  color: #be123c;
+}
+
+.pill-muted {
+  background-color: rgba(28, 34, 24, 0.07);
+  color: #5c6556;
+}
+
+/* Empty / Error Box */
+.error-card {
+  background-color: #fff7ed;
+  border: 1rpx solid rgba(234, 88, 12, 0.22);
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  color: #9a3412;
+  font-size: 24rpx;
+}
+
+.loading-box {
+  padding: 80rpx 0;
+  text-align: center;
+  color: #6c7566;
+  font-size: 26rpx;
+}
+
+.chart-canvas {
+  width: 100%;
+  display: block;
+}

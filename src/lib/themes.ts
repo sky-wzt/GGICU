@@ -86,6 +86,12 @@ export function applyThemePrefs(prefs: ThemePreferences): "light" | "dark" {
     window.dispatchEvent(
       new CustomEvent("gi-theme-change", { detail: { prefs, effective } })
     );
+    const desktopWin = (
+      window as unknown as {
+        desktopWindow?: { setTheme?: (mode: "light" | "dark") => void };
+      }
+    ).desktopWindow;
+    desktopWin?.setTheme?.(effective);
   }
   return effective;
 }

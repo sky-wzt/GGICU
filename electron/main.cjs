@@ -173,6 +173,23 @@ ipcMain.handle("updater:install", () => {
   autoUpdater.quitAndInstall(false, true);
 });
 
+ipcMain.handle("window:set-theme", (_event, mode) => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const isDark = mode === "dark";
+  try {
+    mainWindow.setBackgroundColor(isDark ? "#121512" : "#f4f3ee");
+    if (typeof mainWindow.setTitleBarOverlay === "function") {
+      mainWindow.setTitleBarOverlay({
+        color: "#00000000",
+        symbolColor: isDark ? "#e6ece1" : "#1c2218",
+        height: 55,
+      });
+    }
+  } catch {
+    // Ignore platforms that do not support titleBarOverlay
+  }
+});
+
 function findFreePort(startPort = 32100) {
   return new Promise((resolve) => {
     const server = net.createServer();
@@ -296,11 +313,17 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1420,
     height: 900,
-    minWidth: 1080,
-    minHeight: 680,
+    minWidth: 960,
+    minHeight: 640,
     title: "Garmin × Intervals.icu 统一训练与恢复看板",
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     backgroundColor: "#f4f3ee",
+    titleBarStyle: "hidden",
+    titleBarOverlay: {
+      color: "#00000000",
+      symbolColor: "#1c2218",
+      height: 55,
+    },
     autoHideMenuBar: true,
     show: false,
     webPreferences: {

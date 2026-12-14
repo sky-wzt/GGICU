@@ -6,6 +6,12 @@ import {
   type IcuCredentials,
 } from "@/server/integrations/icu/client";
 import { ensureInitialized } from "@/server/sync/orchestrator";
+import {
+  computeBounds,
+  detectDefaultOffsetMode,
+  rectifyPointToWgs84,
+  type GpsOffsetMode,
+} from "@/server/sync/gps-rectifier";
 
 interface RouteItem {
   activityId: string;
@@ -23,18 +29,21 @@ interface RouteItem {
 
 function simplifyLatLngs(
   raw: Array<[number, number] | null> | undefined,
-  maxPoints = 90
+  maxPoints = 90,
+  offsetMode: GpsOffsetMode = "none"
 ): Array<[number, number]> {
   if (!Array.isArray(raw)) return [];
-  const valid = raw.filter(
-    (p): p is [number, number] =>
-      Array.isArray(p) &&
-      typeof p[0] === "number" &&
-      typeof p[1] === "number" &&
-      Number.isFinite(p[0]) &&
-      Number.isFinite(p[1]) &&
-      (p[0] !== 0 || p[1] !== 0)
-  );
+  const valid = raw
+    .filter(
+      (p): p is [number, number] =>
+        Array.isArray(p) &&
+        typeof p[0] === "number" &&
+        typeof p[1] === "number" &&
+        Number.isFinite(p[0]) &&
+        Number.isFinite(p[1]) &&
+        (p[0] !== 0 || p[1] !== 0)
+    )
+    .map(([lat, lng]) => rectifyPointToWgs84(lat, lng, offsetMode));
   if (valid.length < 2) return [];
   if (valid.length <= maxPoints) {
     return valid.map(([lat, lng]) => [
@@ -56,7 +65,7 @@ function queryYearRoutes(year: string) {
   const db = getDb();
   const candidates = db
     .prepare(
-      `SELECT id, icu_activity_id, date, name, sport_type, distance_m, duration_sec, elevation_gain_m, icu_load_tss
+      `SELECT id, icu_activity_id, date, name, sport_type, distance_m, duration_sec, elevation_gain_m, icu_load_tss, raw_icu_json
        FROM unified_activities
        WHERE date LIKE ? AND icu_activity_id IS NOT NULL AND distance_m > 500
        ORDER BY date DESC`
@@ -76,7 +85,12 @@ function queryYearRoutes(year: string) {
   );
 
   const routes: RouteItem[] = [];
-  const missing: Array<{ id: string; icuId: string; date: string }> = [];
+  const missing: Array<{
+    id: string;
+    icuId: string;
+    date: string;
+    offsetMode: GpsOffsetMode;
+  }> = [];
 
   for (const a of candidates) {
     const id = String(a.id);
@@ -86,6 +100,9 @@ function queryYearRoutes(year: string) {
         id,
         icuId: String(a.icu_activity_id),
         date: String(a.date),
+        offsetMode: detectDefaultOffsetMode(
+          (a.raw_icu_json as string | null) ?? null
+        ),
       });
       continue;
     }
@@ -166,12 +183,13 @@ export async function POST(req: NextRequest) {
   const nowIso = new Date().toISOString();
 
   const upsert = db.prepare(`
-    INSERT INTO activity_routes (activity_id, icu_activity_id, date, has_gps, bounds_json, points_json, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO activity_routes (activity_id, icu_activity_id, date, has_gps, bounds_json, points_json, offset_mode, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(activity_id) DO UPDATE SET
       has_gps = excluded.has_gps,
       bounds_json = excluded.bounds_json,
       points_json = excluded.points_json,
+      offset_mode = excluded.offset_mode,
       updated_at = excluded.updated_at
   `);
 
@@ -183,11 +201,13 @@ export async function POST(req: NextRequest) {
       chunk.map(async (item) => {
         try {
           const mapData = await client.fetchActivityMap(item.icuId);
-          const pts = simplifyLatLngs(mapData.latlngs, 90);
+          const pts = simplifyLatLngs(mapData.latlngs, 90, item.offsetMode);
+          const bounds =
+            pts.length >= 2 ? computeBounds(pts) : (mapData.bounds ?? null);
           return {
             item,
             hasGps: pts.length >= 2 ? 1 : 0,
-            bounds: mapData.bounds ?? null,
+            bounds,
             pts,
           };
         } catch {
@@ -206,6 +226,7 @@ export async function POST(req: NextRequest) {
           r.hasGps,
           r.bounds ? JSON.stringify(r.bounds) : null,
           JSON.stringify(r.pts),
+          r.item.offsetMode,
           nowIso
         );
       }
