@@ -1,6 +1,6 @@
 {
   "name": "garmin-icu-dashboard",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Garmin × Intervals.icu 统一训练与恢复看板",
   "author": "Garmin-ICU Dashboard",
@@ -42,14 +42,32 @@
     "appId": "com.garminicu.dashboard",
     "productName": "Garmin-ICU-Dashboard",
     "asar": true,
+    "compression": "maximum",
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ],
+    "afterPack": "scripts/after-pack.cjs",
     "directories": {
       "output": "release"
     },
     "files": [
+      "!node_modules/**/*",
+      "!src/**/*",
+      "!miniprogram/**/*",
+      "!public/**/*",
+      "!scripts/**/*",
+      "!data/**/*",
+      "!build-resources/**/*",
+      "!release/**/*",
       "electron/**/*",
       "package.json",
       "node_modules/electron-updater/**/*",
       "node_modules/builder-util-runtime/**/*",
+      "node_modules/fs-extra/**/*",
+      "node_modules/graceful-fs/**/*",
+      "node_modules/jsonfile/**/*",
+      "node_modules/universalify/**/*",
       "node_modules/lazy-val/**/*",
       "node_modules/lodash.escaperegexp/**/*",
       "node_modules/lodash.isequal/**/*",
@@ -57,7 +75,10 @@
       "node_modules/js-yaml/**/*",
       "node_modules/argparse/**/*",
       "node_modules/tiny-typed-emitter/**/*",
-      "node_modules/sax/**/*"
+      "node_modules/debug/**/*",
+      "node_modules/ms/**/*",
+      "node_modules/sax/**/*",
+      "!**/node_modules/*/{README.md,README,readme.md,CHANGELOG.md,LICENSE,*.d.ts,*.map,test,tests,__tests__}"
     ],
     "publish": [
       {
